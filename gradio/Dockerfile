@@ -1,4 +1,4 @@
-FROM python:3.9
+FROM python:3.10
 
 COPY ./codebase /codebase
 
@@ -10,10 +10,12 @@ RUN apt-get update && apt-get install -y \
     curl && \
     curl -fsSL https://deb.nodesource.com/setup_18.x | bash - && \
     apt-get install -y nodejs
-    
+
 RUN npm install -g pnpm@9.1.0
-RUN pip install -e /codebase
+RUN pip install requests "huggingface_hub<1.0"
+RUN sed -i 's/huggingface_hub>=0.25.1/huggingface_hub>=0.25.1,<1.0/' /codebase/requirements.txt
 RUN pip install -e /codebase/client/python
+RUN pip install -e /codebase
 RUN python /codebase/scripts/generate_theme.py
 
 RUN NODE_OPTIONS=--max_old_space_size=4096 pnpm --prefix /codebase i --frozen-lockfile --ignore-scripts
